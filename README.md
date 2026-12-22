@@ -2,7 +2,7 @@
 
 One marble drops, bounces and splits in two. Ten splits later, 1,024 marbles are your picture.
 
-![A heart built from 1,024 marbles](examples/heart.gif)
+![One marble splits into 1,024 and lands as a heart, rendered in Blender](examples/heart-blender.gif)
 
 This is the small, free version of the idea behind the videos on [@thisismy.labs](https://www.instagram.com/thisismy.labs/). The videos there use a bigger private engine with up to 16,384 marbles and their own studio look, so this repo will not produce identical clips.
 
@@ -13,6 +13,8 @@ pip install -r requirements.txt
 python preview.py examples/heart.png preview.gif
 ```
 
+![The flat preview of the same heart](examples/heart.gif)
+
 Swap in your own picture. Simple shapes with strong colours work best, because 32 × 32 is very few pixels.
 
 ## Render it with Blender
@@ -21,7 +23,7 @@ You need Python 3.11, [ffmpeg](https://ffmpeg.org) and Blender as a Python modul
 
 ```bash
 pip install "bpy==4.5.*"
-python render.py examples/heart.png heart.mp4 --still 9.5   # one frame first
+python render.py examples/heart.png heart.mp4 --still 10.5  # one frame first
 python render.py examples/heart.png heart.mp4               # the full video
 ```
 
@@ -36,14 +38,16 @@ The video is vertical (1080 × 1920) and about 13 seconds long. A GPU helps a lo
 
 There is no collision solver. The path of every marble is calculated, so the picture always lands exactly. All of it is in [`split.py`](split.py), about 100 lines.
 
+Run the checks with `pip install pytest` and `pytest`.
+
 ## Things to change
 
-Open `split.py`: `GRAVITY` changes how high the marbles hop, `REWIND` how fast they fold back. Lights, camera and materials are in `build_scene` in `render.py`.
+Open `split.py`: `GRAVITY` changes how high the marbles hop, `REWIND` how fast they fold back. In `render.py`, `CAMERA_START` and `CAMERA_END` set the camera move, and lights and materials are in `build_scene`.
 
 ## Licence
 
 The code is [GPL-3.0-or-later](LICENSE), because it uses Blender's Python API. **Videos you make with it are yours**, including for commercial work. Only use pictures you have the right to use. The name "This is My Labs" and its logo are not part of the licence.
 
-## Want yours in 16,384 marbles?
+## Want me to make yours?
 
-I make custom ones: [thisismyai.com/pixel](https://thisismyai.com/pixel/)
+I make custom videos from your picture, in 1,024 or 16,384 marbles. You see a free preview first: [thisismyai.com/pixel](https://thisismyai.com/pixel/)

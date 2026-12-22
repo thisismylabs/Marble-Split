@@ -2,7 +2,7 @@
 
   python render.py picture.jpg out.mp4
 
-Options: --size 1080  --fps 30  --samples 32  --still 9.5 (one PNG at that second)
+Options: --size 1080  --fps 30  --samples 32  --still 10.5 (one PNG at that second)
 Frames are kept in <out>_frames, so a stopped render continues where it left off.
 Needs `pip install bpy` (Blender as a Python module), see the README.
 """
@@ -18,6 +18,9 @@ import bpy
 from mathutils import Vector
 
 from split import WIDTH, Marbles, load_picture
+
+CAMERA_START = Vector((0, -11.5, 10.5))       # low, to see the hops
+CAMERA_END = Vector((0, -5.0, 14.8))          # high, to read the picture
 
 
 def material(name, colour=None, roughness=0.4):
@@ -88,8 +91,6 @@ def build_scene(size, samples):
     lens = bpy.data.cameras.new("Camera")
     lens.lens = 60
     camera = bpy.data.objects.new("Camera", lens)
-    camera.location = (0, -11.5, 10.5)
-    camera.rotation_euler = (Vector((0, 0, 0.3)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(camera)
     scene.camera = camera
     return scene, device
@@ -108,7 +109,19 @@ def build_marbles(scene, count):
     return balls
 
 
+def move_camera(camera, marbles, t):
+    """Rise while the last four splits land, come back down during the rewind."""
+    if t < marbles.rewind_at:
+        u = (t - marbles.reveal + 4 * marbles.period) / (4 * marbles.period)
+    else:
+        u = (marbles.duration - t) / (marbles.duration - marbles.rewind_at)
+    u = min(1.0, max(0.0, u))
+    camera.location = CAMERA_START.lerp(CAMERA_END, u * u * (3 - 2 * u))
+    camera.rotation_euler = (Vector((0, 0, 0.3)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+
+
 def show(balls, marbles, t):
+    move_camera(bpy.context.scene.camera, marbles, t % marbles.duration)
     pos, r, colour = marbles.at(t)
     for i, ball in enumerate(balls):
         ball.hide_render = i >= len(pos)
